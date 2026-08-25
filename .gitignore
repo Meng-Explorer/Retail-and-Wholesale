@@ -1,0 +1,22 @@
+# .NET build output
+**/bin/
+**/obj/
+
+# Frontend dependencies and build output
+**/node_modules/
+**/dist/
+
+# Local configuration and secrets
+**/.env
+**/.env.*
+!**/.env.example
+**/appsettings.json
+**/appsettings.*.json
+!**/appsettings.example.json
+**/*.csproj.Backup.tmp
+
+# IDE files
+.vs/
+.vscode/*.log
+*.user
+*.suo

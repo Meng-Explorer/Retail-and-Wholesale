@@ -1,0 +1,6 @@
+@Retail_and_Wholscale_HostAddress = http://localhost:5210
+
+GET {{Retail_and_Wholscale_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
