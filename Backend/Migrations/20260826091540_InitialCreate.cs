@@ -6,7 +6,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace Retail_and_Wholscale.Migrations
+namespace Retail_and_Wholesale.Migrations
 {
     /// <inheritdoc />
     public partial class InitialCreate : Migration
@@ -14,6 +14,28 @@ namespace Retail_and_Wholscale.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.CreateTable(
+                name: "ApplicationUsers",
+                columns: table => new
+                {
+                    ApplicationUserId = table.Column<int>(type: "integer", nullable: false)
+                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
+                    Username = table.Column<string>(type: "varchar(100)", maxLength: 100, nullable: false),
+                    Provider = table.Column<string>(type: "varchar(40)", maxLength: 40, nullable: false),
+                    ProviderUserId = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: false),
+                    Email = table.Column<string>(type: "varchar(200)", maxLength: 200, nullable: false),
+                    DisplayName = table.Column<string>(type: "varchar(120)", maxLength: 120, nullable: false),
+                    PasswordHash = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    AvatarUrl = table.Column<string>(type: "character varying(500)", maxLength: 500, nullable: true),
+                    LastLoginAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    PasswordResetCodeHash = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: true),
+                    PasswordResetCodeExpiresAtUtc = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_ApplicationUsers", x => x.ApplicationUserId);
+                });
+
             migrationBuilder.CreateTable(
                 name: "ItemMasters",
                 columns: table => new
@@ -314,6 +336,12 @@ namespace Retail_and_Wholscale.Migrations
                 });
 
             migrationBuilder.CreateIndex(
+                name: "IX_ApplicationUsers_Provider_ProviderUserId",
+                table: "ApplicationUsers",
+                columns: new[] { "Provider", "ProviderUserId" },
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Customers_DefaultStoreId",
                 table: "Customers",
                 column: "DefaultStoreId");
@@ -377,6 +405,9 @@ namespace Retail_and_Wholscale.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropTable(
+                name: "ApplicationUsers");
+
             migrationBuilder.DropTable(
                 name: "ItemPrices");
 
