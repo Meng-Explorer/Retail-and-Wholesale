@@ -30,19 +30,20 @@ namespace Retail_and_Wholesale.Service.Implementation
 
             foreach (var detailDto in dto.Details)
             {
+                var item = await _context.ItemMasters.FindAsync(detailDto.ItemId) ?? throw new Exception($"Item {detailDto.ItemId} not found");
+                if (!item.IsActive)
+                {
+                    throw new Exception($"Item {item.ItemName} is inactive and cannot be ordered");
+                }
+
+                var lineChannel = detailDto.ChannelType ?? dto.ChannelType;
                 var priceInfo = await _context.ItemPrices
-                    .FirstOrDefaultAsync(ip => ip.ItemId == detailDto.ItemId && ip.ChannelType == dto.ChannelType)
-                    ?? throw new Exception($"Price not found for item {detailDto.ItemId} in channel {dto.ChannelType}");
+                    .FirstOrDefaultAsync(ip => ip.ItemId == detailDto.ItemId && ip.ChannelType == lineChannel && ip.UnitOfMeasure == detailDto.UnitOfMeasure)
+                    ?? throw new Exception($"Price not found for item {item.ItemName} with UoM {detailDto.UnitOfMeasure} in channel {lineChannel}");
 
                 if (customer.CustomerType == CustomerType.Wholesale && detailDto.Qty < priceInfo.MinOrderQty)
                 {
-                    throw new Exception($"Order quantity {detailDto.Qty} is below minimum {priceInfo.MinOrderQty} for wholesale item {detailDto.ItemId}");
-                }
-
-                if (priceInfo.UnitOfMeasure != detailDto.UnitOfMeasure)
-                {
-                    // Basic handling: reject if UoM mismatch. Ideally convert if possible.
-                    throw new Exception("UoM mismatch");
+                    throw new Exception($"Order quantity {detailDto.Qty} is below minimum {priceInfo.MinOrderQty} for wholesale item {item.ItemName}");
                 }
 
                 order.OrderDetails.Add(new OrderDetail

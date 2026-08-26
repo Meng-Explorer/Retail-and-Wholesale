@@ -126,13 +126,17 @@
               <div v-for="(line, idx) in form.details" :key="idx" class="flex items-end space-x-3 bg-slate-50/80 p-4 rounded-xl border border-slate-100 shadow-sm transition-all hover:shadow-md">
                 <div class="flex-1">
                   <label class="block text-xs font-bold text-slate-500 mb-1">Item</label>
-                  <select v-model="line.itemId" class="input-elegant py-2 text-sm">
+                  <select v-model="line.itemId" @change="onItemChange(line)" class="input-elegant py-2 text-sm">
                     <option v-for="item in items" :key="item.itemId" :value="item.itemId">{{ item.itemName }}</option>
                   </select>
                 </div>
-                <div class="w-28">
-                  <label class="block text-xs font-bold text-slate-500 mb-1">UoM</label>
-                  <input v-model="line.unitOfMeasure" type="text" placeholder="e.g. PCS" class="input-elegant py-2 text-sm">
+                <div class="w-48">
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Price (UoM)</label>
+                  <select v-model="line.priceOption" @change="onPriceOptionChange(line)" class="input-elegant py-2 text-sm">
+                    <option v-for="p in itemPrices[line.itemId] || []" :key="p.itemPriceId" :value="`${p.channelType === 'Retail' ? 0 : 1}|${p.unitOfMeasure}`">
+                      {{ p.unitOfMeasure }} - ${{ p.price }} ({{ p.channelType }})
+                    </option>
+                  </select>
                 </div>
                 <div class="w-28">
                   <label class="block text-xs font-bold text-slate-500 mb-1">Qty</label>
@@ -156,13 +160,14 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { api } from '../stores/appStore'
 
 const orders = ref([])
 const stores = ref([])
 const customers = ref([])
 const items = ref([])
+const itemPrices = ref({})
 const isLoading = ref(true)
 const isModalOpen = ref(false)
 
@@ -171,6 +176,19 @@ const form = ref({
   customerId: null,
   channelType: 0,
   details: []
+})
+
+watch(() => form.value.customerId, (newVal) => {
+  if (newVal) {
+    const cust = customers.value.find(c => c.customerId === newVal)
+    if (cust) {
+      form.value.channelType = cust.customerType // 0 or 1
+      // Update default prices for existing lines
+      form.value.details.forEach(line => {
+        setDefaultPriceOption(line)
+      })
+    }
+  }
 })
 
 onMounted(async () => {
@@ -225,19 +243,62 @@ function openCreateModal() {
   form.value = {
     storeId: stores.value.length > 0 ? stores.value[0].storeId : null,
     customerId: customers.value.length > 0 ? customers.value[0].customerId : null,
-    channelType: 0,
+    channelType: customers.value.length > 0 ? customers.value[0].customerType : 0,
     details: []
   }
   addLine()
   isModalOpen.value = true
 }
 
-function addLine() {
-  form.value.details.push({
+async function addLine() {
+  const line = {
     itemId: items.value.length > 0 ? items.value[0].itemId : null,
-    unitOfMeasure: 'PCS',
+    unitOfMeasure: '',
+    channelType: null,
+    priceOption: '',
     qty: 1
-  })
+  }
+  form.value.details.push(line)
+  if (line.itemId) {
+    await fetchPricesForItem(line.itemId)
+    setDefaultPriceOption(line)
+  }
+}
+
+async function onItemChange(line) {
+  if (line.itemId) {
+    await fetchPricesForItem(line.itemId)
+    setDefaultPriceOption(line)
+  }
+}
+
+async function fetchPricesForItem(itemId) {
+  if (itemPrices.value[itemId]) return
+  try {
+    const res = await api.get(`/Items/${itemId}/prices`)
+    itemPrices.value[itemId] = res.data.data
+  } catch (error) {
+    console.error('Failed to fetch prices for item', itemId, error)
+  }
+}
+
+function setDefaultPriceOption(line) {
+  const prices = itemPrices.value[line.itemId] || []
+  if (prices.length > 0) {
+    // Try to find a price matching the current channel type
+    const channelName = form.value.channelType === 0 ? 'Retail' : 'Wholesale'
+    const defaultPrice = prices.find(p => p.channelType === channelName) || prices[0]
+    line.priceOption = `${defaultPrice.channelType === 'Retail' ? 0 : 1}|${defaultPrice.unitOfMeasure}`
+    onPriceOptionChange(line)
+  }
+}
+
+function onPriceOptionChange(line) {
+  if (line.priceOption) {
+    const [cType, uom] = line.priceOption.split('|')
+    line.channelType = parseInt(cType)
+    line.unitOfMeasure = uom
+  }
 }
 
 function removeLine(index) {

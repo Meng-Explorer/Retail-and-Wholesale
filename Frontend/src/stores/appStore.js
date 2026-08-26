@@ -45,7 +45,7 @@ export const useAppStore = defineStore("app", {
         return true;
       } catch (error) {
         console.error("Login failed", error);
-        return false;
+        throw error;
       }
     },
     async logout() {

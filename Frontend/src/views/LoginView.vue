@@ -1,88 +1,117 @@
 <template>
-  <main class="login-shell">
-    <section class="login-story" aria-label="Nexus platform introduction">
-      <div class="story-grid"></div>
-      <div class="story-content">
-        <div class="brand-mark"><span></span><span></span><span></span></div>
-        <p class="eyebrow">NEXUS / OPERATIONS</p>
-        <h1>Every order.<br /><em>In sync.</em></h1>
-        <p class="story-copy">
-          A calmer command center for the stock, stores, and sales that keep
-          your business moving.
-        </p>
-        <div class="story-note">
-          <span class="status-dot"></span> Your operations, in one clear view
-        </div>
-      </div>
-      <div class="story-footer">
-        RETAIL + WHOLESALE MANAGEMENT <span>2026</span>
-      </div>
-    </section>
-    <section class="login-panel">
-      <div class="login-card">
-        <div class="mobile-brand">
-          <div class="brand-mark dark">
-            <span></span><span></span><span></span>
+  <main class="min-h-screen bg-[#09090b] flex items-center justify-center relative overflow-hidden font-sans selection:bg-emerald-500/30">
+    <!-- Ambient Background Effects -->
+    <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-emerald-600/20 blur-[120px] pointer-events-none mix-blend-screen animate-pulse"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-indigo-600/20 blur-[120px] pointer-events-none mix-blend-screen animate-pulse" style="animation-delay: 2s;"></div>
+
+    <div class="relative w-full max-w-md z-10 px-6 sm:px-0">
+      <!-- Glassmorphism Card -->
+      <div class="backdrop-blur-2xl bg-white/[0.02] border border-white/10 rounded-[2rem] p-8 sm:p-10 shadow-2xl shadow-black/50 overflow-hidden relative">
+        
+        <!-- Inner subtle gradient line -->
+        <div class="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent opacity-50"></div>
+
+        <div class="text-center mb-10">
+          <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-indigo-500 mb-6 shadow-[0_0_40px_-10px_rgba(52,211,153,0.5)] transform -rotate-6 hover:rotate-0 transition-transform duration-500">
+            <svg class="w-8 h-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
           </div>
-          <strong>NEXUS</strong>
+          <h1 class="text-3xl font-extrabold text-white tracking-tight">Nexus Operations</h1>
+          <p class="text-zinc-400 mt-2 text-sm font-medium">Enter your credentials to continue</p>
         </div>
-        <p class="eyebrow panel-eyebrow">WELCOME BACK</p>
-        <h2>Sign in to your workspace</h2>
-        <p class="subtitle">Pick up where your team left off.</p>
-        <div class="provider-grid">
-          <button
-            type="button"
-            class="provider-button"
-            :disabled="isLoading"
-            @click="beginSocialLogin('google')"
-          >
-            <span class="provider-icon google-icon">G</span><span>Google</span>
-          </button>
-          <button
-            type="button"
-            class="provider-button"
-            :disabled="isLoading"
-            @click="beginSocialLogin('facebook')"
-          >
-            <span class="provider-icon facebook-icon">f</span
-            ><span>Facebook</span>
-          </button>
-        </div>
-        <div class="divider"><span>or continue with email</span></div>
-        <form @submit.prevent="handleLogin">
-          <label for="username">Username</label>
-          <input
-            id="username"
-            v-model="username"
-            type="text"
-            autocomplete="username"
-            required
-            placeholder="admin"
-          />
-          <div class="password-label">
-            <label for="password">Password</label
-            ><router-link to="/forgot-password">Forgot password?</router-link>
+
+        <form @submit.prevent="handleLogin" class="space-y-5">
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold tracking-wider text-zinc-500 uppercase">Username</label>
+            <div class="relative group">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-zinc-500 group-focus-within:text-emerald-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <input 
+                v-model="username" 
+                type="text" 
+                class="block w-full pl-11 pr-4 py-3.5 bg-zinc-900/50 border border-zinc-800 rounded-xl text-white placeholder-zinc-600 focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 outline-none" 
+                placeholder="admin" 
+                required 
+              />
+            </div>
           </div>
-          <input
-            id="password"
-            v-model="password"
-            type="password"
-            autocomplete="current-password"
-            required
-            placeholder="Enter your password"
-          />
-          <p v-if="message" class="form-message">{{ message }}</p>
-          <button type="submit" class="submit-button" :disabled="isLoading">
-            <span v-if="isLoading" class="spinner"></span
-            >{{ isLoading ? "Signing in..." : "Sign in"
-            }}<span v-if="!isLoading" class="arrow">&#8594;</span>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-bold tracking-wider text-zinc-500 uppercase">Password</label>
+              <router-link to="/forgot-password" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors">Forgot password?</router-link>
+            </div>
+            <div class="relative group">
+              <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-zinc-500 group-focus-within:text-emerald-400 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <input 
+                v-model="password" 
+                type="password" 
+                class="block w-full pl-11 pr-4 py-3.5 bg-zinc-900/50 border border-zinc-800 rounded-xl text-white placeholder-zinc-600 focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500/50 transition-all duration-300 outline-none" 
+                placeholder="••••••••" 
+                required 
+              />
+            </div>
+          </div>
+
+          <!-- Error Alert -->
+          <div v-if="message" class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-start backdrop-blur-md">
+            <svg class="w-5 h-5 text-rose-400 mt-0.5 mr-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <p class="text-sm text-rose-200 font-medium leading-relaxed">{{ message }}</p>
+          </div>
+
+          <button 
+            type="submit" 
+            :disabled="isLoading" 
+            class="relative w-full flex justify-center py-4 px-4 border border-transparent rounded-xl text-sm font-bold text-white bg-gradient-to-r from-emerald-500 to-indigo-600 hover:from-emerald-400 hover:to-indigo-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 shadow-lg shadow-indigo-500/25 transform hover:-translate-y-0.5 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none mt-4 overflow-hidden group"
+          >
+            <span class="absolute inset-0 w-full h-full bg-white/20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out"></span>
+            <svg v-if="isLoading" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            {{ isLoading ? 'Authenticating...' : 'Sign In' }}
           </button>
         </form>
-        <p class="security-note">
-          <span>&#9679;</span> Secure access to your business data
-        </p>
+        
+        <div class="mt-8 pt-8 border-t border-white/5 relative">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#09090b] px-4 text-xs font-semibold text-zinc-500 uppercase tracking-widest rounded-full border border-white/5 backdrop-blur-xl">
+            Or continue with
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <button type="button" @click="beginSocialLogin('google')" class="flex items-center justify-center px-4 py-3.5 border border-white/10 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] text-white text-sm font-semibold transition-all duration-300 group">
+              <svg class="w-5 h-5 mr-2.5 group-hover:scale-110 transition-transform" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              Google
+            </button>
+            <button type="button" @click="beginSocialLogin('facebook')" class="flex items-center justify-center px-4 py-3.5 border border-white/10 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] text-white text-sm font-semibold transition-all duration-300 group">
+              <svg class="w-5 h-5 mr-2.5 text-[#1877F2] group-hover:scale-110 transition-transform" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+              Facebook
+            </button>
+          </div>
+        </div>
       </div>
-    </section>
+      
+      <p class="text-center text-zinc-500 mt-8 text-xs font-medium flex items-center justify-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500/80 animate-pulse"></span>
+        Secure connection established
+      </p>
+    </div>
   </main>
 </template>
 
@@ -99,358 +128,20 @@ const message = ref("");
 async function handleLogin() {
   isLoading.value = true;
   message.value = "";
-  if (!(await store.login(username.value, password.value)))
-    message.value = "That username or password is not recognised.";
-  isLoading.value = false;
+  try {
+    await store.login(username.value, password.value);
+  } catch (error) {
+    if (error.response && error.response.data && error.response.data.message) {
+      message.value = error.response.data.message;
+    } else {
+      message.value = "Unable to connect to the server. Please check the backend connection and try again.";
+    }
+  } finally {
+    isLoading.value = false;
+  }
 }
 
 function beginSocialLogin(provider) {
   message.value = `${provider === "google" ? "Google" : "Facebook"} sign-in needs its OAuth client ID configured in the frontend environment.`;
 }
 </script>
-
-<style scoped>
-@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
-:global(body) {
-  margin: 0;
-  background: #f6f7f3;
-  font-family: "Manrope", sans-serif;
-  color: #17221f;
-}
-.login-shell {
-  min-height: 100vh;
-  display: grid;
-  grid-template-columns: minmax(420px, 0.92fr) 1.08fr;
-}
-.login-story {
-  position: relative;
-  overflow: hidden;
-  background: #173b35;
-  color: #f4f5e9;
-  display: flex;
-  flex-direction: column;
-  padding: clamp(32px, 5vw, 76px);
-}
-.story-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 0.14;
-  background-image:
-    linear-gradient(#b5d5c1 1px, transparent 1px),
-    linear-gradient(90deg, #b5d5c1 1px, transparent 1px);
-  background-size: 68px 68px;
-  mask-image: linear-gradient(135deg, black, transparent 75%);
-}
-.story-grid:after {
-  content: "";
-  position: absolute;
-  width: 520px;
-  height: 520px;
-  right: -180px;
-  bottom: -180px;
-  border: 1px solid #c8ddbd;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 54px #173b35,
-    0 0 0 55px #c8ddbd,
-    0 0 0 110px #173b35,
-    0 0 0 111px #c8ddbd;
-  opacity: 0.55;
-}
-.story-content,
-.story-footer {
-  position: relative;
-  z-index: 1;
-}
-.brand-mark {
-  display: flex;
-  align-items: end;
-  gap: 4px;
-  height: 22px;
-  margin-bottom: 42px;
-}
-.brand-mark span {
-  display: block;
-  width: 7px;
-  background: #d7e97f;
-  border-radius: 2px 2px 0 0;
-  transform: skew(-20deg);
-}
-.brand-mark span:nth-child(1) {
-  height: 11px;
-}
-.brand-mark span:nth-child(2) {
-  height: 17px;
-}
-.brand-mark span:nth-child(3) {
-  height: 23px;
-}
-.eyebrow {
-  font:
-    500 11px "DM Mono",
-    monospace;
-  letter-spacing: 0.16em;
-  color: #d7e97f;
-}
-.story-content h1 {
-  font-size: clamp(48px, 6vw, 84px);
-  line-height: 0.98;
-  letter-spacing: -0.06em;
-  margin: 26px 0;
-  font-weight: 700;
-}
-.story-content h1 em {
-  color: #d7e97f;
-  font-style: normal;
-}
-.story-copy {
-  max-width: 360px;
-  color: #bdcfbf;
-  font-size: 16px;
-  line-height: 1.7;
-}
-.story-note {
-  margin-top: 64px;
-  font-size: 12px;
-  color: #d8e4d4;
-}
-.status-dot,
-.security-note span {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-right: 9px;
-  border-radius: 50%;
-  background: #d7e97f;
-}
-.story-footer {
-  margin-top: auto;
-  font:
-    10px "DM Mono",
-    monospace;
-  letter-spacing: 0.14em;
-  color: #9db8a5;
-  display: flex;
-  justify-content: space-between;
-}
-.login-panel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 8%;
-}
-.login-card {
-  width: min(100%, 420px);
-}
-.mobile-brand {
-  display: none;
-}
-.panel-eyebrow {
-  color: #497066;
-  margin-bottom: 18px;
-}
-.login-card h2 {
-  margin: 0;
-  font-size: 32px;
-  letter-spacing: -0.04em;
-}
-.subtitle {
-  color: #7c8983;
-  margin: 10px 0 32px;
-}
-.provider-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.provider-button {
-  height: 48px;
-  border: 1px solid #dfe4dc;
-  background: #fff;
-  color: #27332f;
-  border-radius: 7px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font: 600 13px "Manrope";
-  cursor: pointer;
-  transition:
-    border-color 0.2s,
-    transform 0.2s,
-    box-shadow 0.2s;
-}
-.provider-button:hover {
-  border-color: #9aafa1;
-  transform: translateY(-1px);
-  box-shadow: 0 5px 16px #173b3512;
-}
-.provider-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.provider-icon {
-  font: 700 18px Georgia;
-}
-.google-icon {
-  color: #4285f4;
-}
-.facebook-icon {
-  color: #1877f2;
-  font-family: Arial;
-}
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  color: #a0aaa4;
-  font: 10px "DM Mono";
-  letter-spacing: 0.04em;
-  margin: 30px 0 25px;
-}
-.divider:before,
-.divider:after {
-  content: "";
-  height: 1px;
-  background: #e1e5df;
-  flex: 1;
-}
-.login-card label {
-  display: block;
-  color: #46544e;
-  font: 600 12px "DM Mono";
-  margin-bottom: 9px;
-}
-.login-card input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 48px;
-  background: #fff;
-  border: 1px solid #dfe4dc;
-  border-radius: 7px;
-  padding: 0 14px;
-  color: #17221f;
-  font: 14px "Manrope";
-  outline: none;
-  margin-bottom: 20px;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
-}
-.login-card input:focus {
-  border-color: #618d7d;
-  box-shadow: 0 0 0 3px #618d7d1c;
-}
-.password-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.password-label a {
-  color: #527c6e;
-  font: 11px "DM Mono";
-  text-decoration: none;
-  margin-bottom: 9px;
-}
-.submit-button {
-  width: 100%;
-  height: 50px;
-  border: 0;
-  border-radius: 7px;
-  background: #173b35;
-  color: #f4f5e9;
-  font: 700 14px "Manrope";
-  cursor: pointer;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-  transition:
-    background 0.2s,
-    transform 0.2s;
-}
-.submit-button:hover {
-  background: #24584d;
-  transform: translateY(-1px);
-}
-.submit-button:disabled {
-  opacity: 0.7;
-  cursor: wait;
-}
-.arrow {
-  font-size: 19px;
-}
-.spinner {
-  width: 15px;
-  height: 15px;
-  border: 2px solid #ffffff66;
-  border-top-color: #fff;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-.form-message {
-  color: #8b4c3f;
-  background: #fdf1ed;
-  border: 1px solid #f1d6ce;
-  padding: 11px 13px;
-  border-radius: 6px;
-  font-size: 12px;
-  line-height: 1.4;
-}
-.security-note {
-  color: #9aa59f;
-  text-align: center;
-  margin-top: 28px;
-  font: 10px "DM Mono";
-}
-.security-note span {
-  background: #6e9e83;
-  width: 5px;
-  height: 5px;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (max-width: 760px) {
-  .login-shell {
-    display: block;
-  }
-  .login-story {
-    min-height: 205px;
-    padding: 28px 26px;
-  }
-  .story-content .brand-mark {
-    margin-bottom: 20px;
-  }
-  .story-content h1 {
-    font-size: 42px;
-    margin: 12px 0 0;
-  }
-  .story-content h1 br,
-  .story-copy,
-  .story-note,
-  .story-footer,
-  .story-content .eyebrow {
-    display: none;
-  }
-  .login-panel {
-    padding: 40px 25px 30px;
-  }
-  .mobile-brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 38px;
-    font: 700 14px "DM Mono";
-    letter-spacing: 0.1em;
-  }
-  .mobile-brand .brand-mark {
-    margin: 0;
-  }
-  .brand-mark.dark span {
-    background: #173b35;
-  }
-}
-</style>

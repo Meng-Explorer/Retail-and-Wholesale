@@ -17,5 +17,6 @@ namespace Retail_and_Wholesale.DTOs.Request
         public int ItemId { get; set; }
         public decimal Qty { get; set; }
         public string UnitOfMeasure { get; set; } = string.Empty;
+        public ChannelType? ChannelType { get; set; }
     }
 }

@@ -296,10 +296,18 @@ namespace Retail_and_Wholesale.Service.Implementation
 
         public async Task<ItemPriceResponseDto> AddItemPriceAsync(int itemId, ItemPriceRequestDto request)
         {
+            var channelType = System.Enum.Parse<Domain.Enums.ChannelType>(request.ChannelType);
+            
+            var existingPrice = await _priceRepo.FindAsync(p => p.ItemId == itemId && p.ChannelType == channelType && p.UnitOfMeasure == request.UnitOfMeasure);
+            if (existingPrice.Any())
+            {
+                throw new System.Exception("A price for this ChannelType and UnitOfMeasure already exists.");
+            }
+
             var price = new ItemPrice
             {
                 ItemId = itemId,
-                ChannelType = System.Enum.Parse<Domain.Enums.ChannelType>(request.ChannelType),
+                ChannelType = channelType,
                 UnitOfMeasure = request.UnitOfMeasure,
                 ConversionFactor = request.ConversionFactor,
                 Price = request.Price,
